@@ -35,9 +35,9 @@ export async function rolloutStatus(manifest, registry, { env = process.env, rea
   return { releaseId: manifest.releaseId, complete: results.length > 0 && results.every(result => result.deployed), consumers: results };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (!process.argv[2]) throw Error('Supply a release manifest.');
+  if (!process.argv[2] || !process.argv[3]) throw Error('Supply a release manifest and your private consumer registry.');
   const manifest = JSON.parse(await readFile(process.argv[2], 'utf8'));
-  const registry = JSON.parse(await readFile(new URL('./consumers.json', import.meta.url), 'utf8'));
+  const registry = JSON.parse(await readFile(process.argv[3], 'utf8'));
   const readReceipt = async repository => {
     const file = JSON.parse(execFileSync('gh', ['api', `repos/${repository}/contents/guestbook-release.json?ref=main`], { encoding: 'utf8' }));
     return JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));

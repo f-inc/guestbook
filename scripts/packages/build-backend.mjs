@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 import { sourceRevision } from './provenance.mjs';
-import { mkdir, readFile, writeFile, rm, readdir } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm, readdir, copyFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
@@ -18,7 +18,6 @@ await build({
     b.onLoad({ filter: /\.[cm]?tsx?$/ }, async args => {
       if (!args.path.startsWith(path.join(root, 'app') + path.sep)) return;
       let source = await readFile(args.path, 'utf8');
-      source = source.replace(/(CAMPUS_API_URL\s*\|\|\s*)"https:\/\/[^"/]+"/g, '$1"https://api.example.test"');
       if (source.includes('process.env')) source = `import { guestbookEnvironment } from ${JSON.stringify(path.join(root, 'packages/backend/src/runtime/environment.ts'))};\n` + source.replaceAll('process.env', 'guestbookEnvironment');
       return { contents: source, loader: args.path.endsWith('tsx') ? 'tsx' : 'ts' };
     });
@@ -41,8 +40,10 @@ async function portable(dir) { for (const e of await readdir(dir, { withFileType
   }
 } }
 await portable(path.join(outdir, 'generated/client'));
+await copyFile(path.join(root, 'node_modules/@prisma/client/LICENSE'), path.join(outdir, 'generated/client/LICENSE'));
 await writeFile(path.join(outdir, 'index.d.ts'), `export declare const guestbookBackendRelease: { version: string; sourceCommit: string };
 export declare const guestbookNativeMethods: Record<string, readonly string[]>;
+export declare function withGuestbookScope<T>(operation: () => Promise<T>): Promise<T>;
 export declare function validateGuestbookConfiguration(): void;
 export declare function closeGuestbookDatabase(): Promise<void>;
 export declare function dispatchGuestbookRequest(request: Request, options: { waitUntil: (task: Promise<unknown>) => void }): Promise<Response>;

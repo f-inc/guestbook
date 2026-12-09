@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isOpenEvent, reportingDay, funnelHistoryStart } from "../../event-category";
+test("event classification and reporting use explicit host settings with neutral defaults", t => {
+ const prior = { OPEN_EVENT_PHRASE: process.env.OPEN_EVENT_PHRASE, REPORTING_TIME_ZONE: process.env.REPORTING_TIME_ZONE, FUNNEL_HISTORY_START_DATE: process.env.FUNNEL_HISTORY_START_DATE };
+ t.after(() => { for (const [key,value] of Object.entries(prior)) { if(value===undefined)delete process.env[key];else process.env[key]=value; } });
+ delete process.env.OPEN_EVENT_PHRASE; delete process.env.REPORTING_TIME_ZONE; delete process.env.FUNNEL_HISTORY_START_DATE;
+ assert.equal(isOpenEvent("Monthly Open Events"), true);
+ assert.equal(isOpenEvent("Open Eventsmanship"), false);
+ assert.equal(reportingDay(new Date("2026-01-01T00:30:00Z")), "2026-01-01");
+ assert.equal(funnelHistoryStart(), null);
+ process.env.OPEN_EVENT_PHRASE="Visitor Day";
+ process.env.REPORTING_TIME_ZONE="America/Los_Angeles";
+ process.env.FUNNEL_HISTORY_START_DATE="2026-01-01";
+ assert.equal(isOpenEvent("Visitor Day - Registration"),true);
+ assert.equal(isOpenEvent("Open Events"),false);
+ assert.equal(reportingDay(new Date("2026-01-01T00:30:00Z")),"2025-12-31");
+ assert.equal(funnelHistoryStart(),"2026-01-01");
+ process.env.FUNNEL_HISTORY_START_DATE="2026-99-99";
+ assert.throws(()=>funnelHistoryStart(),/Invalid/);
+});

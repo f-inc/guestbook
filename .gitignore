@@ -21,3 +21,7 @@ tsconfig.tsbuildinfo
 # Reproducible package output
 /packages/*/dist/
 /.releases/
+
+# Private worker authorization and deployment profiles
+**/.local/
+**/wrangler.local.jsonc

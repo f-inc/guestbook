@@ -77,11 +77,11 @@ export function WorkspaceSettings({ onOpenTags, request }: { onOpenTags: () => v
           <span className="workspace-settings-option-copy"><strong>API access</strong><span>Manage API keys and integration access.</span></span>
           <ArrowUpRight size={18} aria-hidden="true" />
         </GuestbookLink>
-        <GuestbookLink className="workspace-settings-option" href="/requests">
+        {host.requests && <GuestbookLink className="workspace-settings-option" href="/requests">
           <span className="workspace-settings-option-icon"><FileText size={21} aria-hidden="true" /></span>
           <span className="workspace-settings-option-copy"><strong>Requests</strong><span>Review incoming requests and submissions.</span></span>
           <ArrowUpRight size={18} aria-hidden="true" />
-        </GuestbookLink>
+        </GuestbookLink>}
         <button className="workspace-settings-option" type="button" onClick={() => { close(); onOpenTags(); }}>
           <span className="workspace-settings-option-icon"><Tag size={21} aria-hidden="true" /></span>
           <span className="workspace-settings-option-copy"><strong>Tags</strong><span>Manage tags, automatic rules, and supertags.</span></span>

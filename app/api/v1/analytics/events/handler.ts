@@ -1,10 +1,11 @@
+import { reportingDay } from "../../../../event-category";
 import { readIndexedSnapshot } from "../../../luma/read-snapshot";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../../luma/db";
 import { GUEST_ACCEPTED_STATUSES, GUEST_REGISTERED_STATUSES } from "../../../luma/guest-query";
 import { apiError, authorize, fail, json } from "../../shared";
 
-const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });
+const day = { format: reportingDay };
 const validDate = (value: string | null): value is string => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 // Read only indexed summaries. Never scan live Luma guests or refresh the index here.

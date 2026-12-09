@@ -111,13 +111,13 @@ event edits, cancellation tombstones, calendar-key isolation, invalid bodies,
 ignored types, rate limits and retry recovery. It asserts that provider requests
 only read the notified resources and that existing notes survive projection.
 
-To repeat the same scenarios against Campus's actual schema and restricted
+To repeat the same scenarios against host application's actual schema and restricted
 runtime role, supply its versioned migration files explicitly:
 
 ```sh
 npm run test:webhooks -- \
-  --campus-schema "$CAMPUS_GUESTBOOK_SCHEMA_SQL" \
-  --runtime-role "$CAMPUS_GUESTBOOK_RUNTIME_ROLE_SQL"
+  --host-schema "$HOST_GUESTBOOK_SCHEMA_SQL" \
+  --runtime-role "$HOST_GUESTBOOK_RUNTIME_ROLE_SQL"
 ```
 
 This also runs both legacy and human identities in a separate disposable
@@ -132,10 +132,10 @@ unsupported-type probes can verify the public receiver without inserting inbox
 rows. Use isolated data for cancellation, opt-out and malformed-delivery cases;
 never manufacture real attendee changes to test those paths.
 
-## Shared Campus database compatibility
+## Shared host application database compatibility
 
 The receiver and workers can retain the existing webhook URL and subscription
-secrets while connecting to a dedicated `guestbook` namespace in the Campus
+secrets while connecting to a dedicated `guestbook` namespace in the host application
 database. Set `schema=guestbook` on `DB_URL` and every `DB_RUNTIME_URL`; retain the
 same schema on all web and worker deployments. `DB_NOTIFY_URL` must connect to
 the same database through a direct/session connection. LISTEN is database-wide,
@@ -148,7 +148,7 @@ parameter). This keeps unqualified SQL in the intended namespace after pooled
 session resets; Prisma's schema parameter alone is not a substitute. Notification
 listeners continue to use the separate session connection.
 
-Create the destination through Campus's versioned Supabase migration, not
+Create the destination through host application's versioned Supabase migration, not
 `prisma db push` against the shared database. Copy and reconcile all records,
 pending inbox payloads, retries, sequence positions and provider evidence before
 switching writers. An initial snapshot alone cannot include changes committed

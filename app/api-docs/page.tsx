@@ -1,3 +1,4 @@
+import { publicSiteOrigin } from "../site-settings";
 import type { Metadata } from "next";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -13,6 +14,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/api-docs" },
 };
 export default async function ApiDocsPage() {
-  const guide = await readFile(path.join(process.cwd(), "docs/integration-api.md"), "utf8");
-  return <ApiDocs guide={guide} origin="https://guestbook.f.inc" className={`${sans.className} ${mono.variable}`} titleClassName={serif.className} />;
+  const guide = (await readFile(path.join(process.cwd(), "docs/integration-api.md"), "utf8")).replaceAll("https://events.example.test", publicSiteOrigin());
+  return <ApiDocs guide={guide} origin={publicSiteOrigin()} className={`${sans.className} ${mono.variable}`} titleClassName={serif.className} />;
 }

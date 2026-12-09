@@ -13,7 +13,7 @@ test('consumer refuses tampered or uncommitted artifacts before installation', a
   await writeFile(path.join(dir, 'package/package.json'), JSON.stringify({ name: '@finc/guestbook-frontend', version: '0.2.0' }));
   execFileSync('tar', ['-czf', path.join(dir, 'frontend.tgz'), '-C', dir, 'package']);
   const bytes = await readFile(path.join(dir, 'frontend.tgz'));
-  const manifest = { schemaVersion: 1, releaseId: 'guestbook-123456789abc', source: { commit: '123456789abc' + '0'.repeat(28), dirty: false }, compatibility: { protocol: 1, schemaModelsSha256: "c".repeat(64), databaseContractSha256: "e".repeat(64) }, packages: { frontend: { name: '@finc/guestbook-frontend', version: '0.2.0', file: 'frontend.tgz', sha256: sha256(bytes) } } };
+  const manifest = { schemaVersion: 1, releaseId: 'guestbook-123456789abc', source: { commit: '123456789abc' + '0'.repeat(28), dirty: false }, compatibility: { protocol: 2, schemaModelsSha256: "c".repeat(64), databaseContractSha256: "e".repeat(64) }, packages: { frontend: { name: '@finc/guestbook-frontend', version: '0.2.0', file: 'frontend.tgz', sha256: sha256(bytes) } } };
   const save = () => writeFile(path.join(dir, 'guestbook-release.json'), JSON.stringify(manifest));
   await save();
   assert.equal((await checkArtifact(dir, 'frontend')).pkg.version, '0.2.0');
@@ -28,7 +28,7 @@ test('consumer refuses tampered or uncommitted artifacts before installation', a
 });
 
 test('development artifacts cannot establish an automatic schema-review baseline', () => {
-  const next = { compatibility: { protocol: 1, schemaModelsSha256: 'c'.repeat(64), databaseContractSha256: 'e'.repeat(64) } };
+  const next = { compatibility: { protocol: 2, schemaModelsSha256: 'c'.repeat(64), databaseContractSha256: 'e'.repeat(64) } };
   assert.equal(requiresSchemaReview(null, next), true);
   assert.equal(requiresSchemaReview({ source: { dirty: true }, ...next }, next), true);
   assert.equal(requiresSchemaReview({ source: { dirty: false }, ...next }, next), false);

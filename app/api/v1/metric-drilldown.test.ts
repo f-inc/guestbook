@@ -1,3 +1,5 @@
+process.env.REPORTING_TIME_ZONE = "America/Los_Angeles";
+process.env.FUNNEL_HISTORY_START_DATE = "2026-09-20";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseDrilldown } from "../../metrics/read";

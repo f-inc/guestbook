@@ -251,10 +251,10 @@ function indexedRegisteredGuestPredicateSql() {
 }
 
 /** Use the same unique-person aggregate as Guestbook's combined workspace, without cache writes. */
-export async function readIndexedOpenCampusTotals(eventIds: string[], db = prisma()) {
+export async function readIndexedOpenEventsTotals(eventIds: string[], db = prisma()) {
   const empty = { registrations: 0, accepted: 0, checkedIn: 0, newPeople: { registrations: 0, accepted: 0, checkedIn: 0 } };
   if (!eventIds.length) return empty;
-  if (eventIds.length > 500) throw new Error("Too many Open Campus events.");
+  if (eventIds.length > 500) throw new Error("Too many Open Events events.");
   const result = await getIndexedMultiEventStats(eventIds, { db, refreshMissing: false });
   if (!result) return empty;
   const stats = result.stats;

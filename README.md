@@ -358,71 +358,17 @@ or `GUESTBOOK_ENVIRONMENT=production` on other hosts). Railway's environment
 identity takes precedence. The existing preview-and-confirm flow still applies
 in production. No new migration is required for this restriction.
 
-### Campus form submissions
+### Request-provider extensions
 
-Configure server-only `CAMPUS_API_KEY` with the Campus `form-submissions.read` scope.
-`CAMPUS_API_URL` defaults to `https://api.f.inc` and accepts an API origin (no path).
-Authenticated Guestbook requests can query
-`GET /api/campus/form-submissions?formKey=guest-confirmation&limit=50&offset=0`.
-Optional `email` matches case-insensitively. The response contains `data` rows with
-`id`, `form_key`, `form_version`, `created_at`, `name`, `email`, and `answers`, plus
-`pagination.nextOffset` (null at the end). Pages are ordered newest first; concurrent
-new submissions can shift offsets. The Campus key never goes to the browser.
-Campus must deploy migration `20261013210000_form_submission_read_scope.sql` and the
-new API endpoint before use; existing keys need the new scope explicitly granted.
-
-The production key scope and Campus scope migration were applied on 2026-10-13.
-The API and proxy code still need deployment. Requests from the local investigation environment to `api.f.inc` encounter a
-Cloudflare browser challenge even with Inbox0's named User-Agent; hosted runtime
-access has not been verified. The known Campus Railway origin authenticates this
-key (whoami HTTP 200), but form-submissions returned HTTP 404 before deployment.
-Verify `api.f.inc` from the actual Guestbook runtime before changing edge rules.
-
-### Campus requests UI
-
-Open `/requests` from the Guestbook header. Guestbook authentication is required. The page always filters to `event-request` and supports case-insensitive partial search across all submitted values, including nested custom answers. Search returns up to 25 matches per page, scanning at most 20 upstream pages per batch; “Next” resumes scanning when more records remain. Select a request to see its event details, organizer, and additional answers. The three initial example submissions are marked “Sample” by explicit request ID. No submissions are imported into the database or persisted in browser storage.
-
-Each selection has a shareable URL such as `/requests?request=<submission-id>`.
-Search (`q`) and page offset (`offset`) also stay in the URL. Opening a link,
-refreshing, and browser Back/Forward restore the selected request. If new
-submissions shift the request off its original page, the detail view searches
-for its exact ID using the same bounded search; “Continue looking” resumes an
-unfinished lookup. A missing request shows an error instead of a different event.
-
-Campus form versions 6–8 identify portfolio/in-network hosting requests. These show
-“In-network event request” and “Event budget” for food, equipment, and other costs
-the host is covering; “None” is a valid answer. Versions 1–5 retain “Space budget”.
-The version records the form context and does not verify portfolio membership.
-Version 7 adds `foundersInvolvement` (four stable hosting/sponsorship enum choices)
-and optional `involvementDetails` (up to 5,000 characters), stored in Campus’s existing
-answers JSONB. The detail view shows the human label and organizer’s plans; versions
-1–6 show “Not asked on this form version.” Missing version 7/8 answers are marked as
-not provided, never assigned a default level of commitment. Unknown future answers
-remain visible and HTML is escaped. Keep `app/requests/event-involvement.ts` in sync
-with os-v2’s shared contract and os-web’s `src/lib/event-request.ts`. Deploy os-v2’s
-version 8 validation before the new portfolio frontend; no database migration,
-Prisma change, or backfill is needed in either service.
-
-Version 8 replaces the portfolio equipment/support question with required
-`eventDescription` (1–5,000 trimmed characters). Guestbook shows **Event goal &
-itinerary** before the involvement section, preserving submitted line breaks and
-escaping HTML. Old `specialRequests` stay labeled **Equipment & special requests**;
-they are never interpreted as an event description. Both keys live in Campus’s
-existing answers JSONB, and unknown answers remain visible.
-
-Use the server-only `CAMPUS_API_URL=https://api.f.inc`, the current Campus API hostname. An earlier workaround used `https://os-v2-production.up.railway.app` to avoid local Cloudflare challenges; that retained Railway service returned HTTP 500 during the 2026-10-23 investigation. Check Guestbook's production environment for an obsolete Railway override and redeploy after updating it. Verify an authenticated form-submissions read from the deployed Guestbook runtime before considering the integration restored: a browser request without a key returning JSON 401 confirms routing, but does not validate the integration key or database access. Local command-line requests may still encounter a Cloudflare challenge.
-
-Requests handles non-JSON gateway and challenge responses with a readable error. During the same investigation, the browser received a Cloudflare HTML 502 page from Guestbook's submissions endpoint. A readable error prevents the JSON parsing exception; restoring the upstream API connection is still required to load requests.
-
-The current Campus Vercel firewall challenges server calls with HTTP 429 and `x-vercel-mitigated: challenge`. Configure server-only `API_FIREWALL_BYPASS_KEY` to match Campus's existing trusted-server rule. The submissions proxy sends it as `x-finc-internal` alongside the scoped Campus bearer key; neither credential is sent to the browser. A bounded authenticated read with both headers returned HTTP 200 during verification. Keep this header limited to the configured Campus origin and redeploy after changing its environment value.
-
-The former `/form-submissions` URL redirects to `/requests`. Verified that the Campus event request form posts to `/api/event-requests` and persists `form_key=event-request`; the live integration returned two matching requests during verification.
-
-Requests display company and event names together. Company icons use a protected, uncached server route: Google’s domain favicon service first, comparing against its generic placeholder, then the company LinkedIn page image when available. Redirects and image hosts are bounded to the provider hosts. If both sources fail or LinkedIn blocks access, company initials appear.
+Applications can connect their own request provider through the frontend host
+adapter's requests endpoint, summary and detail-rendering callbacks. Guestbook
+ships a generic inbox and safe answer renderer. Provider-specific schemas,
+credentials, API bridges and branding belong to the consuming application.
+The standalone app has no external request provider configured by default.
 
 ## External integrations
 
-Read the public [API documentation](https://guestbook.f.inc/api-docs) at `/api-docs` (no login required). It is generated from `docs/integration-api.md`.
+Read the public [API documentation](/api-docs) at `/api-docs` (no login required). It is generated from `docs/integration-api.md`.
 
 Use `/admin` to create read-only, permission-scoped integration API keys for
 email platforms and other server software. The versioned endpoints are
@@ -513,6 +459,10 @@ before application to production; no schema change or backfill runs automaticall
 
 Guestbook's canonical UI and handlers are also released as
 `@finc/guestbook-frontend` and `@finc/guestbook-backend`. Existing standalone routes
-and Campus dispatch contracts remain compatible. See
+and exported dispatch contracts remain compatible. See
 [shared components and release procedure](docs/SHARED_COMPONENTS.md) for host
-adapters, verification, immutable artifacts and consumer update workflows.
+adapters, verification, immutable artifacts and independently managed consumer updates.
+
+## License
+
+Guestbook is available under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.

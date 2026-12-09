@@ -187,14 +187,14 @@ test(
       ...process.env,
       PGHOST: socket!,
       PGDATABASE: "postgres",
-      PGUSER: "haseab",
+      PGUSER: decodeURIComponent(new URL(url!).username),
     };
     for (const file of [
       "20261116_add_human_identity.sql",
       "20261116_human_projection.sql",
     ]) {
       const result = spawnSync(
-        "/opt/homebrew/opt/postgresql@17/bin/psql",
+        process.env.PSQL_BIN || "psql",
         [
           "-X",
           "-q",
@@ -217,7 +217,7 @@ test(
     });
     const reconcile = (approved: boolean) =>
       spawnSync(
-        "/opt/homebrew/opt/postgresql@17/bin/psql",
+        process.env.PSQL_BIN || "psql",
         ["-X", "-q", "-v", "ON_ERROR_STOP=1"],
         {
           env,

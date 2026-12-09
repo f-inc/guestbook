@@ -187,7 +187,7 @@ test("serializes non-default workspace state and preserves unrelated params", ()
     eventId: "evt-2",
     eventIds: ["evt-1", "evt-2"],
     eventView: "all",
-    eventSearch: "campus",
+    eventSearch: "community",
     tab: "overview",
     guestStatus: "all",
     guestSearch: "",
@@ -196,7 +196,7 @@ test("serializes non-default workspace state and preserves unrelated params", ()
     profileId: "person-3",
   });
 
-  assert.equal(search, "debug=1&event=evt-1&event=evt-2&event_view=all&event_search=campus&guest_page=2&profile=person-3");
+  assert.equal(search, "debug=1&event=evt-1&event=evt-2&event_view=all&event_search=community&guest_page=2&profile=person-3");
 });
 
 test("falls back from invalid URL values", () => {

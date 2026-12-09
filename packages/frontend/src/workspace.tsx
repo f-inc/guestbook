@@ -3210,7 +3210,7 @@ export default function Home() {
       allMatching,
       selection: allMatching ? currentAllMatchingGuestSelection() : null,
       sendEmail: true,
-      message: guestStatusDefaultMessage(status, operations.map((operation) => operation.event)),
+      message: (host.statusDefaultMessage ?? guestStatusDefaultMessage)(status, operations.map((operation) => operation.event)),
       submitting: false,
     });
   };
@@ -3557,7 +3557,7 @@ export default function Home() {
       label,
       eventId,
       sendEmail: true,
-      message: guestStatusDefaultMessage(status, [event]),
+      message: (host.statusDefaultMessage ?? guestStatusDefaultMessage)(status, [event]),
       submitting: false,
     });
   };
@@ -6461,7 +6461,7 @@ function ManageSuperTagsPanel({ definitions, drafts, saving, onChange }) {
                   {rule.source === "tag_exact" ? (
                     <select value={rule.phrase} disabled={saving} aria-label="Specific tag" onChange={(event) => update(index, { rules: tag.rules.map((item, itemIndex) => itemIndex === ruleIndex ? { ...item, phrase: event.target.value } : item) })}><option value="">Choose a tag</option>{definitions.map((definition) => <option value={definition.name} key={definition.id}>{tagDisplayName(definition.name)}</option>)}</select>
                   ) : (
-                    <input type="text" maxLength={80} placeholder={rule.source === "event" ? "Open Campus" : "Off Season"} value={rule.phrase} disabled={saving} aria-label="Phrase to match" onChange={(event) => update(index, { rules: tag.rules.map((item, itemIndex) => itemIndex === ruleIndex ? { ...item, phrase: event.target.value } : item) })} />
+                    <input type="text" maxLength={80} placeholder={rule.source === "event" ? "Community event" : "Season"} value={rule.phrase} disabled={saving} aria-label="Phrase to match" onChange={(event) => update(index, { rules: tag.rules.map((item, itemIndex) => itemIndex === ruleIndex ? { ...item, phrase: event.target.value } : item) })} />
                   )}
                   <button className="icon-button compact" type="button" disabled={saving || tag.rules.length === 1} aria-label="Remove rule" title="Remove rule" onClick={() => update(index, { rules: tag.rules.filter((_, itemIndex) => itemIndex !== ruleIndex) })}><X size={14} aria-hidden="true" /></button>
                 </div>

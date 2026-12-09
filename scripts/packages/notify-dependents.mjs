@@ -1,0 +1,11 @@
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+const receipt = JSON.parse(await readFile('guestbook-release.json', 'utf8'));
+const frontend = process.env.GUESTBOOK_FRONTEND_CONSUMER;
+const source = process.env.GUESTBOOK_SOURCE_REPOSITORY;
+const backend = process.env.GITHUB_REPOSITORY;
+const commit = process.env.GITHUB_SHA;
+for (const value of [frontend, source, backend]) if (!/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(value ?? '')) throw Error('Configure the registered repository variables.');
+if (receipt.source.dirty || receipt.consumerPackage !== 'backend' || !/^guestbook-[a-f0-9]{12}$/.test(receipt.releaseId) || !/^[a-f0-9]{40}$/.test(commit ?? '')) throw Error('Only a committed backend adoption can trigger dependent updates.');
+execFileSync('gh', ['workflow', 'run', 'guestbook-update.yml', '--repo', frontend, '-f', `release=${receipt.releaseId}`, '-f', `source_repository=${source}`, '-f', `backend_repository=${backend}`, '-f', `backend_commit=${commit}`], { stdio: 'inherit' });
+console.log('Dispatched the dependent frontend update with the exact backend adoption commit.');

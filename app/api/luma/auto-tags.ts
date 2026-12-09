@@ -5,8 +5,8 @@ export const AUTOMATIC_TAG_DEFINITIONS = [
   { ruleKey: "festival_dweller", name: "🎪 Festival Dweller", color: "#d97706" },
   { ruleKey: "consistent", name: "🤞 Consistent", color: "#65a30d" },
   { ruleKey: "reliable", name: "🙏 Reliable", color: "#0f766e" },
-  { ruleKey: "flaker", name: "👻 Flaker", color: "#ca8a04" },
-  { ruleKey: "superflaker", name: "💀 Superflaker", color: "#be123c" },
+  { ruleKey: "flaker", name: "👻 No Show", color: "#ca8a04" },
+  { ruleKey: "superflaker", name: "💀 Never Show", color: "#be123c" },
 ] as const;
 
 export const NEW_GUEST_MAX_REGISTRATIONS = 3;

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "framework": "next",
+  "nextConfig": "next.config.ts",
+  "probe": "app/api/%5F_dev_session_probe/route.ts"
+}

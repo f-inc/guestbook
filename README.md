@@ -125,7 +125,7 @@ Event filters still limit results to guests of the selected event(s), while chec
 
 Every completed `/api/luma/sync` recovery run classifies people from the local PostgreSQL activity index. It does not make additional Luma requests. `Sync event` reevaluates affected people and automatically falls back to a full run when the latest public-event window changes.
 
-The managed archetypes are `🚀 Superpower User`, `⚡ Power User`, `🎪 Festival Dweller`, `👻 Flaker`, and `💀 Superflaker`. `🎪 Festival Dweller` means the person's most recent known checked-in event has `festival` in its title; newer registrations and no-shows do not affect it. Automatic assignments are stored separately from manual tags and materialized into `luma_people.tags` for fast guest-table reads and filtering.
+The managed archetypes are `✨ New`, `🤞 Consistent`, `🙏 Reliable`, `🚀 Superpower User`, `⚡ Power User`, `🎪 Festival Dweller`, `👻 No Show`, and `💀 Never Show`. `🎪 Festival Dweller` means the person's most recent known checked-in event has `festival` in its title; newer registrations and no-shows do not affect it. Automatic assignments are stored separately from manual tags and materialized into `luma_people.tags` for fast guest-table reads and filtering.
 
 Preview a full classification without writing assignments:
 
@@ -508,3 +508,11 @@ address per human. Legacy mode remains the default until cutover.
 See [the architecture, migration, validation and recovery runbook](docs/human-identity.md).
 The new schema and bounded backfill must be reviewed and separately authorized
 before application to production; no schema change or backfill runs automatically.
+
+## Shared frontend and backend
+
+Guestbook's canonical UI and handlers are also released as
+`@finc/guestbook-frontend` and `@finc/guestbook-backend`. Existing standalone routes
+and Campus dispatch contracts remain compatible. See
+[shared components and release procedure](docs/SHARED_COMPONENTS.md) for host
+adapters, verification, immutable artifacts and consumer update workflows.

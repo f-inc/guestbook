@@ -10,8 +10,8 @@ test("gives every automatic tag a distinct emoji label", () => {
     "🎪 Festival Dweller",
     "🤞 Consistent",
     "🙏 Reliable",
-    "👻 Flaker",
-    "💀 Superflaker",
+    "👻 No Show",
+    "💀 Never Show",
   ]);
 });
 

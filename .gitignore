@@ -12,3 +12,12 @@ tsconfig.tsbuildinfo
 
 .debug/
 .vercel
+
+# Managed development session artifacts
+/.next-sessions/
+/.vite-sessions/
+/.debug/dev-sessions/
+
+# Reproducible package output
+/packages/*/dist/
+/.releases/

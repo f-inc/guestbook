@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "consumers": [
+    {
+      "id": "campus-backend",
+      "repositoryVariable": "GUESTBOOK_BACKEND_CONSUMER",
+      "package": "backend",
+      "updateWorkflow": "guestbook-update.yml",
+      "deployBefore": [
+        "campus-frontend"
+      ],
+      "manifests": [
+        "package.json",
+        "api/package.json",
+        "packages/guestbook/package.json"
+      ],
+      "probeVariable": "GUESTBOOK_BACKEND_VERSION_URL",
+      "probeHeadersVariable": "GUESTBOOK_BACKEND_PROBE_HEADERS"
+    },
+    {
+      "id": "campus-frontend",
+      "repositoryVariable": "GUESTBOOK_FRONTEND_CONSUMER",
+      "package": "frontend",
+      "updateWorkflow": "guestbook-update.yml",
+      "requires": [
+        "campus-backend"
+      ],
+      "manifests": [
+        "package.json"
+      ],
+      "probeVariable": "GUESTBOOK_FRONTEND_VERSION_URL",
+      "probeHeadersVariable": "GUESTBOOK_FRONTEND_PROBE_HEADERS"
+    }
+  ]
+}

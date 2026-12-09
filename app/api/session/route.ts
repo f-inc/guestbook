@@ -1,3 +1,4 @@
+import { notificationDatabaseUrl } from "../luma/webhooks/notifications";
 import { sourcePrisma } from "../luma/db";
 import { handoffHandler, verifyDatabaseHandoffDestination } from "../luma/database-handoff";
 import { humanIdentityEnabled } from "../luma/human-mode";
@@ -12,8 +13,10 @@ async function handleGET(request: Request) {
     if (new URL(request.url).searchParams.get("handoff") === "verify")
       return Response.json(await verifyDatabaseHandoffDestination(), { headers: { "cache-control": "private, no-store" } });
     const [identity] = await sourcePrisma().$queryRaw<Array<{ schema: string }>>`SELECT current_schema() AS schema`;
+    let liveUpdates = false;
+    try { notificationDatabaseUrl(); liveUpdates = true; } catch { /* Indexed refresh remains available without a notification connection. */ }
     return Response.json(
-      { databaseSchema: identity.schema, ok: true, identityMode: humanIdentityEnabled() ? "human" : "legacy" },
+      { databaseSchema: identity.schema, ok: true, identityMode: humanIdentityEnabled() ? "human" : "legacy", capabilities: { liveUpdates } },
       { headers: { "cache-control": "private, no-store" } },
     );
   } catch (error: any) {

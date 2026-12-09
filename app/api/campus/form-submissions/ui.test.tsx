@@ -60,7 +60,7 @@ test("version 8 goals and itinerary stay distinct from historical equipment requ
   assert.ok(!current.includes("<script>"));
   assert.ok(!current.includes("Equipment &amp; special requests"));
   assert.ok(!current.includes("Additional answers"));
-  assert.ok(current.indexOf("Event goal &amp; itinerary") < current.indexOf("Founders, Inc. involvement"));
+  assert.ok(current.indexOf("Event goal &amp; itinerary") < current.indexOf("Organization involvement"));
   assert.ok(current.includes("I will fully host the event + find sponsors"));
   assert.ok(!current.includes("Not asked on this form version."));
   const missing = render(8, {});

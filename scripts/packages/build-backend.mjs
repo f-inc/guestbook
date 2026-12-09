@@ -24,7 +24,7 @@ await build({
   }}],
 });
 let schema = await readFile(path.join(root, 'prisma/schema.prisma'), 'utf8');
-schema = schema.replace('provider = "prisma-client-js"', 'provider = "prisma-client-js"\n  output = "./generated/client"\n  binaryTargets = ["darwin-arm64", "debian-openssl-3.0.x"]');
+schema = schema.replace('provider = "prisma-client-js"', 'provider = "prisma-client-js"\n  output = "./generated/client"\n  binaryTargets = ["darwin-arm64", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]');
 schema = schema.replace('env("DB_URL")', 'env("GUESTBOOK_DATABASE_URL")');
 const temp = path.join(outdir, '.build-schema.prisma');
 await writeFile(temp, schema);

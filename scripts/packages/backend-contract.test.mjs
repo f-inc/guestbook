@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 // Explicit synthetic settings. No application dotenv is loaded and no database is queried.
 process.env.GUESTBOOK_DATABASE_URL = 'postgresql://test:test@127.0.0.1:1/test?schema=guestbook';
 process.env.GUESTBOOK_WORKSPACE_KEY = 'synthetic-workspace-key';
@@ -41,10 +41,17 @@ test('session keeps its legacy payload and advertises safe indexed fallback when
     const response = await api.dispatchGuestbookRequest(new Request('https://guestbook.example.test/api/session', { headers: { 'x-guestbook-key': 'synthetic-workspace-key' } }), { waitUntil() {} });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true, identityMode: 'legacy', databaseSchema: 'guestbook', capabilities: { liveUpdates: false } });
-    assert.equal(response.headers.get('x-guestbook-version'), '0.3.0');
+    assert.equal(response.headers.get('x-guestbook-version'), '0.3.1');
     assert.match(response.headers.get('x-guestbook-source'), /^[a-f0-9]{40}$/);
   } finally {
     if (old === undefined) delete globalThis[clientKey]; else globalThis[clientKey] = old;
     if (oldUrl === undefined) delete process.env.GUESTBOOK_NATIVE_DB_NOTIFY_URL; else process.env.GUESTBOOK_NATIVE_DB_NOTIFY_URL = oldUrl;
+  }
+});
+
+test('portable client includes engines for local, Linux and serverless deployments', async () => {
+  for (const engine of ['libquery_engine-darwin-arm64.dylib.node', 'libquery_engine-debian-openssl-3.0.x.so.node', 'libquery_engine-rhel-openssl-3.0.x.so.node']) {
+    const file = new URL('../../packages/backend/dist/generated/client/' + engine, import.meta.url);
+    assert.ok((await stat(file)).size > 0, engine + ' must be included in the released client');
   }
 });

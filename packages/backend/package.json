@@ -1,0 +1,32 @@
+{
+  "name": "@finc/guestbook-backend",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/generated/client/index.d.ts",
+      "default": "./dist/generated/client/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/packages/build-backend.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "pg": "8.23.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

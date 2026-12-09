@@ -1,0 +1,62 @@
+name: Guestbook shared packages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guestbook-packages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: postgresql://test:test@127.0.0.1:1/unused
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx prisma generate
+      - run: npm test
+      - run: npm run build:packages
+      - run: npm run test:packages
+      - run: npx tsc --noEmit --incremental false
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DB_URL: postgresql://test:test@127.0.0.1:1/unused
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run release:packages
+      - name: Publish immutable artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release="guestbook-${GITHUB_SHA:0:12}"
+          if ! gh release view "$release" >/dev/null 2>&1; then
+            gh release create "$release" .releases/"$release"/*.tgz .releases/"$release"/guestbook-release.json --target "$GITHUB_SHA" --title "$release" --notes 'Versioned Guestbook frontend and backend packages. Consumers verify source provenance and SHA-256 checksums before updating.'
+          fi
+          gh release download "$release" --dir "$RUNNER_TEMP/verified-release" --pattern '*.tgz' --pattern 'guestbook-release.json'
+          node scripts/packages/verify-release.mjs "$RUNNER_TEMP/verified-release" ".releases/$release"
+      - name: Notify registered consumers
+        env:
+          GH_TOKEN: ${{ secrets.GUESTBOOK_CONSUMER_TOKEN }}
+          GUESTBOOK_BACKEND_CONSUMER: ${{ vars.GUESTBOOK_BACKEND_CONSUMER }}
+          GUESTBOOK_FRONTEND_CONSUMER: ${{ vars.GUESTBOOK_FRONTEND_CONSUMER }}
+        run: node scripts/packages/notify-consumers.mjs

@@ -1,0 +1,178 @@
+{
+  "name": "@finc/guestbook-frontend",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/frontend/src/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./workspace": {
+      "types": "./dist/types/packages/frontend/src/workspace.d.ts",
+      "default": "./dist/workspace.js"
+    },
+    "./requests": {
+      "types": "./dist/types/packages/frontend/src/requests.d.ts",
+      "default": "./dist/requests.js"
+    },
+    "./merge": {
+      "types": "./dist/types/packages/frontend/src/merge.d.ts",
+      "default": "./dist/merge.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./admin": {
+      "types": "./dist/types/packages/frontend/src/admin.d.ts",
+      "default": "./dist/admin.js"
+    },
+    "./api-docs": {
+      "types": "./dist/types/packages/frontend/src/api-docs.d.ts",
+      "default": "./dist/api-docs.js"
+    },
+    "./panels/email-removal-ui": {
+      "types": "./dist/types/packages/frontend/src/email-removal-ui.d.ts",
+      "default": "./dist/panels/email-removal-ui.js"
+    },
+    "./panels/email-verification-ui": {
+      "types": "./dist/types/packages/frontend/src/email-verification-ui.d.ts",
+      "default": "./dist/panels/email-verification-ui.js"
+    },
+    "./panels/email-verification-history": {
+      "types": "./dist/types/packages/frontend/src/email-verification-history.d.ts",
+      "default": "./dist/panels/email-verification-history.js"
+    },
+    "./panels/invitation-tracking-ui": {
+      "types": "./dist/types/packages/frontend/src/invitation-tracking-ui.d.ts",
+      "default": "./dist/panels/invitation-tracking-ui.js"
+    },
+    "./panels/luma-connection-status": {
+      "types": "./dist/types/packages/frontend/src/luma-connection-status.d.ts",
+      "default": "./dist/panels/luma-connection-status.js"
+    },
+    "./panels/luma-session-settings": {
+      "types": "./dist/types/packages/frontend/src/luma-session-settings.d.ts",
+      "default": "./dist/panels/luma-session-settings.js"
+    },
+    "./panels/workspace-settings": {
+      "types": "./dist/types/packages/frontend/src/workspace-settings.d.ts",
+      "default": "./dist/panels/workspace-settings.js"
+    },
+    "./helpers/activity-status": {
+      "types": "./dist/types/app/activity-status.d.ts",
+      "default": "./dist/helpers/activity-status.js"
+    },
+    "./helpers/audience-answer-rules": {
+      "types": "./dist/types/app/audience-answer-rules.d.ts",
+      "default": "./dist/helpers/audience-answer-rules.js"
+    },
+    "./helpers/audience-cohort": {
+      "types": "./dist/types/app/audience-cohort.d.ts",
+      "default": "./dist/helpers/audience-cohort.js"
+    },
+    "./helpers/event-analytics": {
+      "types": "./dist/types/app/event-analytics.d.ts",
+      "default": "./dist/helpers/event-analytics.js"
+    },
+    "./helpers/event-count-reconciliation": {
+      "types": "./dist/types/app/event-count-reconciliation.d.ts",
+      "default": "./dist/helpers/event-count-reconciliation.js"
+    },
+    "./helpers/event-selection": {
+      "types": "./dist/types/app/event-selection.d.ts",
+      "default": "./dist/helpers/event-selection.js"
+    },
+    "./helpers/event-switch-diagnostics": {
+      "types": "./dist/types/app/event-switch-diagnostics.d.ts",
+      "default": "./dist/helpers/event-switch-diagnostics.js"
+    },
+    "./helpers/guest-actions": {
+      "types": "./dist/types/app/guest-actions.d.ts",
+      "default": "./dist/helpers/guest-actions.js"
+    },
+    "./helpers/guest-display-status": {
+      "types": "./dist/types/app/guest-display-status.d.ts",
+      "default": "./dist/helpers/guest-display-status.js"
+    },
+    "./helpers/guest-selection": {
+      "types": "./dist/types/app/guest-selection.d.ts",
+      "default": "./dist/helpers/guest-selection.js"
+    },
+    "./helpers/guest-status-date": {
+      "types": "./dist/types/app/guest-status-date.d.ts",
+      "default": "./dist/helpers/guest-status-date.js"
+    },
+    "./helpers/guest-status-notification": {
+      "types": "./dist/types/app/guest-status-notification.d.ts",
+      "default": "./dist/helpers/guest-status-notification.js"
+    },
+    "./helpers/guest-status-messages": {
+      "types": "./dist/types/app/guest-status-messages.d.ts",
+      "default": "./dist/helpers/guest-status-messages.js"
+    },
+    "./helpers/invite-message": {
+      "types": "./dist/types/app/invite-message.d.ts",
+      "default": "./dist/helpers/invite-message.js"
+    },
+    "./helpers/invite-tracking": {
+      "types": "./dist/types/app/invite-tracking.d.ts",
+      "default": "./dist/helpers/invite-tracking.js"
+    },
+    "./helpers/luma-event-url": {
+      "types": "./dist/types/app/luma-event-url.d.ts",
+      "default": "./dist/helpers/luma-event-url.js"
+    },
+    "./helpers/people-search-cache": {
+      "types": "./dist/types/app/people-search-cache.d.ts",
+      "default": "./dist/helpers/people-search-cache.js"
+    },
+    "./helpers/people-search-url": {
+      "types": "./dist/types/app/people-search-url.d.ts",
+      "default": "./dist/helpers/people-search-url.js"
+    },
+    "./helpers/phone-search": {
+      "types": "./dist/types/app/phone-search.d.ts",
+      "default": "./dist/helpers/phone-search.js"
+    },
+    "./helpers/workspace-url": {
+      "types": "./dist/types/app/workspace-url.d.ts",
+      "default": "./dist/helpers/workspace-url.js"
+    },
+    "./helpers/event-feedback": {
+      "types": "./dist/types/app/api/luma/event-feedback.d.ts",
+      "default": "./dist/helpers/event-feedback.js"
+    },
+    "./helpers/merge-matching": {
+      "types": "./dist/types/app/api/luma/merge-matching.d.ts",
+      "default": "./dist/helpers/merge-matching.js"
+    },
+    "./helpers/merge-queue": {
+      "types": "./dist/types/app/merge/merge-queue.d.ts",
+      "default": "./dist/helpers/merge-queue.js"
+    },
+    "./panels/code-block": {
+      "types": "./dist/types/app/api-docs/code-block.d.ts",
+      "default": "./dist/panels/code-block.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/packages/build-frontend.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "lucide-react": "^1.24.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

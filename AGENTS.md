@@ -65,3 +65,21 @@ handoff gate. Keep new entry points wrapped; detached jobs require a fresh scope
 Never retry provider callbacks because a gate/database transaction failed.
 The source capture/fence and destination activation provenance are part of the
 cutover contract; see docs/WEBHOOKS.md.
+
+## Canonical shared components
+
+Guestbook owns the reusable frontend and backend. `packages/frontend/src` contains
+client views; existing `app` pages are backwards-compatible adapters. The backend
+package builds the canonical `app/api` handlers with explicit host environment and
+request-lifecycle adapters. Keep shared behavior here, including fixes first found
+in a consuming application. Campus owns authentication, permission checks, request
+read receipts, routing and deployment settings.
+
+Use `npm run build:packages` and `npm run test:packages`. Release only committed,
+clean source through `npm run release:packages`; local `--allow-dirty` artifacts are
+for testing and must never be propagated by CI. Consumer updates verify immutable
+artifacts, update pinned lockfiles without lifecycle scripts, and preserve private
+configuration. Schema changes require explicit review and production authorization.
+Never copy a stale embedded snapshot over canonical handlers or replay uncertain
+writes through another backend. Keep existing app routes, exported dispatch APIs,
+rule keys and database model contracts compatible during this transition.

@@ -113,7 +113,7 @@ export class MergeQueue {
           if (this.stopped) return;
           const status = (error as { status?: number }).status;
           job.error = error instanceof Error ? error.message : "Unable to save this decision.";
-          if (status >= 400 && status < 500) {
+          if (typeof status === "number" && status >= 400 && status < 500) {
             // A rejected merge never committed; a rejected Undo leaves the merge intact.
             job.status = job.phase === "undo" ? "saved" : "failed";
             job.undoRequested = false;

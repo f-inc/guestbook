@@ -325,12 +325,13 @@ export async function listIndexedEvents({ limit = 100 } = {}) {
   };
 }
 
-export async function listIndexedEventDirectory({ limit = 5000 } = {}) {
+export async function listIndexedEventDirectory({ limit = 5000, offset = 0 } = {}) {
   const resultLimit = Math.max(1, Math.min(5000, Math.trunc(limit) || 5000));
   const rows = await prisma().lumaEvent.findMany({
     where: { catalogActive: true },
     take: resultLimit,
-    orderBy: [{ startsAt: "desc" }, { date: "desc" }, { title: "asc" }],
+    skip: Math.max(0, Math.min(100000, Math.trunc(offset) || 0)),
+    orderBy: [{ startsAt: "desc" }, { date: "desc" }, { title: "asc" }, { eventId: "asc" }],
     select: {
       eventId: true,
       title: true,

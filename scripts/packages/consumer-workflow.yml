@@ -1,0 +1,86 @@
+name: Update Guestbook package
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Immutable Guestbook release tag
+        required: true
+        type: string
+      source_repository:
+        description: Canonical Guestbook repository
+        required: true
+        type: string
+      backend_repository:
+        description: Registered backend repository for a dependent frontend update
+        required: false
+        type: string
+      backend_commit:
+        description: Merged backend adoption commit
+        required: false
+        type: string
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: guestbook-package-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          token: ${{ secrets.GUESTBOOK_CONSUMER_TOKEN }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Download verified release inputs
+        env:
+          GH_TOKEN: ${{ secrets.GUESTBOOK_CONSUMER_TOKEN }}
+          INPUT_REPOSITORY: ${{ inputs.source_repository }}
+          EXPECTED_REPOSITORY: ${{ vars.GUESTBOOK_SOURCE_REPOSITORY }}
+          INPUT_RELEASE: ${{ inputs.release }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$EXPECTED_REPOSITORY" && "$INPUT_REPOSITORY" == "$EXPECTED_REPOSITORY" ]]
+          [[ "$INPUT_RELEASE" =~ ^guestbook-[a-f0-9]{12}$ ]]
+          gh release download "$INPUT_RELEASE" --repo "$EXPECTED_REPOSITORY" --dir "$RUNNER_TEMP/guestbook-release" --pattern '*.tgz' --pattern 'guestbook-release.json'
+      - name: Update pinned package and lockfile
+        run: node scripts/guestbook/update-consumer.mjs --release "$RUNNER_TEMP/guestbook-release" --workspace . --package __PACKAGE_KIND__ --manifests __PACKAGE_MANIFESTS__
+      - name: Preserve the backend-before-frontend deployment guard
+        if: ${{ '__PACKAGE_KIND__' == 'frontend' }}
+        run: node scripts/guestbook/pin-backend.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GUESTBOOK_CONSUMER_TOKEN }}
+          GUESTBOOK_BACKEND_REPOSITORY: ${{ inputs.backend_repository }}
+          GUESTBOOK_EXPECTED_BACKEND_REPOSITORY: ${{ vars.GUESTBOOK_BACKEND_CONSUMER }}
+          GUESTBOOK_BACKEND_COMMIT: ${{ inputs.backend_commit }}
+      - name: Open dependency update pull request
+        env:
+          GH_TOKEN: ${{ secrets.GUESTBOOK_CONSUMER_TOKEN }}
+          INPUT_RELEASE: ${{ inputs.release }}
+          SOURCE_REPOSITORY: ${{ vars.GUESTBOOK_SOURCE_REPOSITORY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="guestbook-update/$INPUT_RELEASE"
+          if [[ "$(gh pr list --head "$branch" --state open --json number --jq 'length')" != '0' ]]; then
+            echo 'The verified Guestbook update already has an open pull request.'
+            exit 0
+          fi
+          if git diff --quiet && [[ -z "$(git ls-files --others --exclude-standard)" ]]; then exit 0; fi
+          # Use the repository's established GitHub Actions attribution.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add package.json pnpm-lock.yaml guestbook-release.json vendor/guestbook __ADDITIONAL_MANIFESTS__
+          if [[ '__PACKAGE_KIND__' == 'frontend' ]]; then git add .github/release-requirements.json; fi
+          git commit -m "Update Guestbook to $INPUT_RELEASE"
+          git push origin "$branch"
+          printf 'Updates the pinned Guestbook package from %s release %s. The updater verified source provenance and artifact checksums.\n' "$SOURCE_REPOSITORY" "$INPUT_RELEASE" > "$RUNNER_TEMP/guestbook-pr.md"
+          gh pr create --head "$branch" --title "Update Guestbook: $INPUT_RELEASE" --body-file "$RUNNER_TEMP/guestbook-pr.md"
+          if [[ '${{ vars.GUESTBOOK_AUTO_MERGE }}' == 'true' ]] && node -e 'if(require("./guestbook-release.json").requiresManualSchemaReview)process.exit(1)'; then
+            gh pr merge "$branch" --auto --squash
+          fi

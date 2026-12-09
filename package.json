@@ -5,7 +5,7 @@
   "scripts": {
     "safe:install": "npx --yes socket@1.1.137 npm install",
     "dev": "next dev --port 3030",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && npm run build:packages && next build",
     "test": "tsx --test app/api/luma/*.test.ts app/api/campus/form-submissions/*.test.* app/api/campus/company-icon/*.test.ts app/api/v1/*.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "start": "next start",
@@ -18,9 +18,13 @@
     "security:scan:reach": "socket scan create --report --reach",
     "tracking:worker": "tsx scripts/tracking-worker.ts",
     "webhooks:worker": "tsx scripts/webhook-worker.ts",
-    "test:webhooks": "node scripts/test-webhooks.mjs"
+    "test:webhooks": "node scripts/test-webhooks.mjs",
+    "build:packages": "npm run build --workspace @finc/guestbook-frontend && npm run build --workspace @finc/guestbook-backend",
+    "test:packages": "tsx --test packages/frontend/tests/*.test.ts scripts/packages/*.test.mjs",
+    "release:packages": "node scripts/packages/release.mjs"
   },
   "dependencies": {
+    "@finc/guestbook-frontend": "0.2.0",
     "@prisma/client": "^6.19.3",
     "lucide-react": "^1.24.0",
     "next": "16.4.6",
@@ -38,13 +42,19 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "esbuild": "0.25.12",
+    "postcss": "8.5.33",
     "socket": "1.1.137",
     "tailwindcss": "^4.3.2",
     "tsx": "^4.23.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "2.8.2"
   },
   "overrides": {
     "postcss": "8.5.33",
     "baseline-browser-mapping": "2.11.39"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

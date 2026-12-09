@@ -1,3 +1,4 @@
+import { useGuestbookHost } from "../../packages/frontend/src/runtime";
 import { CalendarDays, Users, Wallet, ExternalLink, Mail, Phone, Building2 } from "lucide-react";
 import { CompanyIcon } from "./company-icon";
 import { AnswerValue, type Submission } from "./answers";
@@ -42,6 +43,7 @@ const sampleRequestIds = new Set([
 ]);
 
 export function EventRequestDetail({ request }: { request: Submission }) {
+  const host = useGuestbookHost();
   const answers = requestAnswers(request);
   const isPortfolio = [6, 7, 8].includes(request.form_version);
   const involvementAsked = request.form_version === 7 || request.form_version === 8;
@@ -55,7 +57,7 @@ export function EventRequestDetail({ request }: { request: Submission }) {
     </div>
     {(request.form_version === 8 || answers.eventDescription !== undefined) && <section className="request-section"><h3>Event goal & itinerary</h3><div className="request-notes">{answers.eventDescription === undefined ? "Not provided" : <AnswerValue value={answers.eventDescription} />}</div></section>}
     <section className="request-section">
-      <h3>Founders, Inc. involvement</h3>
+      <h3>{host.organizationLabel ?? "Organization"} involvement</h3>
       {involvementAsked || answers.foundersInvolvement !== undefined || answers.involvementDetails !== undefined ? <>
         <div className="request-notes">{involvementLabel(answers.foundersInvolvement) ?? (answers.foundersInvolvement === undefined ? "Not provided" : <AnswerValue value={answers.foundersInvolvement} />)}</div>
         <h4>Organizer’s plans</h4>

@@ -16,7 +16,6 @@ export async function modelFingerprint() {
 export async function databaseFingerprint() {
   const directory = path.join(root, 'prisma/manual-migrations');
   const files = (await readdir(directory)).filter(name => name.endsWith('.sql')).sort();
-  const migrations = [];
-  for (const name of files) migrations.push([name, sha256(await readFile(path.join(directory, name)))]);
+  const migrations = await Promise.all(files.map(async name => [name, sha256(await readFile(path.join(directory, name)))]));
   return sha256(JSON.stringify({ models: await modelFingerprint(), migrations }));
 }

@@ -33,12 +33,16 @@ try {
   for (const { file, config } of files) {
     config.dependencies ??= {};
     config.dependencies[pkg.name] = `file:./${path.relative(path.dirname(file), dest).split(path.sep).join('/')}`;
+    // eslint-disable-next-line no-await-in-loop -- Keep manifest mutations ordered for rollback.
     await writeFile(file, JSON.stringify(config, null, 2) + '\n');
   }
   execFileSync('npm', ['exec', '--yes', `--package=${rootConfig.packageManager.split('+')[0]}`, '--', 'pnpm', 'install', '--lockfile-only', '--ignore-scripts'], { cwd: target, stdio: 'inherit' });
   await writeFile(receiptPath, JSON.stringify({ ...manifest, consumerPackage: kind, requiresManualSchemaReview: requiresSchemaReview(reviewedBaseline, manifest) }, null, 2) + '\n');
 } catch (error) {
-  for (const { file, original } of files) await writeFile(file, original);
+  for (const { file, original } of files) {
+    // eslint-disable-next-line no-await-in-loop -- Restore manifests in the same deterministic order.
+    await writeFile(file, original);
+  }
   if (oldLock) await writeFile(lockPath, oldLock); else await rm(lockPath, { force: true });
   if (!oldArchive) await rm(dest, { force: true });
   throw error;

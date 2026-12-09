@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import type { FunnelEvent, FunnelGuest } from "../v1/analytics/open-campus-funnel/cohort";
+import type { FunnelEvent, FunnelGuest } from "../v1/analytics/open-events-funnel/cohort";
 
 /** New is relative to this event visit, not to an invitation or registration. */
 export function isNewEventAttendee(row: FunnelGuest, history: FunnelGuest[], events: Map<string, FunnelEvent>) {
@@ -13,7 +13,7 @@ export function isNewEventAttendee(row: FunnelGuest, history: FunnelGuest[], eve
   });
 }
 
-/** Shared by the Open Campus aggregate and native Guestbook table filters. */
+/** Shared by the Open Events aggregate and native Guestbook table filters. */
 export function newEventAttendeeSql() {
   return Prisma.sql`(
     COALESCE(guest.checked_in_at, (SELECT COALESCE(current_event.starts_at, current_event.date::timestamptz)

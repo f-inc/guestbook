@@ -16,6 +16,6 @@ for (const kind of ['frontend', 'backend']) {
   const bytes = await readFile(path.join(out, packed.filename));
   packages[kind] = { name: packed.name, version: packed.version, file: packed.filename, sha256: sha256(bytes), integrity: packed.integrity };
 }
-const manifest = { schemaVersion: 1, releaseId, source, compatibility: { protocol: 1, backendBeforeFrontend: true, schemaModelsSha256: await modelFingerprint(), databaseContractSha256: await databaseFingerprint() }, packages };
+const manifest = { schemaVersion: 1, releaseId, source, compatibility: { protocol: 2, backendBeforeFrontend: true, schemaModelsSha256: await modelFingerprint(), databaseContractSha256: await databaseFingerprint() }, packages };
 await writeFile(path.join(out, 'guestbook-release.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(`Created ${releaseId}: frontend and backend artifacts with source revision and SHA-256 checksums.`);

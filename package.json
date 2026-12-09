@@ -6,7 +6,7 @@
     "safe:install": "npx --yes socket@1.1.137 npm install",
     "dev": "next dev --port 3030",
     "build": "prisma generate && npm run build:packages && next build",
-    "test": "tsx --test app/api/luma/*.test.ts app/api/campus/form-submissions/*.test.* app/api/campus/company-icon/*.test.ts app/api/v1/*.test.ts",
+    "test": "tsx --test app/api/luma/*.test.ts app/requests/*.test.* app/api/company-icon/*.test.ts app/api/v1/*.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "start": "next start",
     "db:generate": "prisma generate",
@@ -21,10 +21,11 @@
     "test:webhooks": "node scripts/test-webhooks.mjs",
     "build:packages": "npm run build --workspace @finc/guestbook-frontend && npm run build --workspace @finc/guestbook-backend",
     "test:packages": "tsx --test packages/frontend/tests/*.test.ts scripts/packages/*.test.mjs",
-    "release:packages": "node scripts/packages/release.mjs"
+    "release:packages": "node scripts/packages/release.mjs",
+    "test:calendar": "tsx --test workers/calendar-sync/src/index.test.ts"
   },
   "dependencies": {
-    "@finc/guestbook-frontend": "0.2.0",
+    "@finc/guestbook-frontend": "0.3.0",
     "@prisma/client": "^6.19.3",
     "lucide-react": "^1.24.0",
     "next": "16.4.6",
@@ -56,5 +57,6 @@
   },
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "license": "MIT"
 }

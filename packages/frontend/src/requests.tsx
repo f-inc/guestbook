@@ -7,8 +7,7 @@ import { submissionQuery, type Submission, type SubmissionsResponse } from "../.
 import { readRequestsResponse } from "../../../app/requests/response";
 import { parseRequestsUrl, requestsUrl, type RequestsUrlState } from "../../../app/requests/url";
 
-import { CompanyIcon } from "../../../app/requests/company-icon";
-import { EventRequestDetail, requestTitle, requestAnswers, answerText, eventDate } from "../../../app/requests/event-request-ui";
+import { AnswerValue } from "../../../app/requests/answers";
 
 export default function RequestsPage() {
   const host = useGuestbookHost();
@@ -89,20 +88,20 @@ export default function RequestsPage() {
     } catch (cause) { setKey(null); setAuthError(cause instanceof Error ? cause.message : "Unable to verify access."); }
     finally { setChecking(false); }
   }
-  useEffect(() => { void unlock(host.request ? "" : localStorage.getItem(host.storageKey("guestbook.key")) || localStorage.getItem(host.storageKey("guestbook.sessionKey")) || ""); }, []);
+  useEffect(() => { if (host.requests) void unlock(host.request ? "" : localStorage.getItem(host.storageKey("guestbook.key")) || localStorage.getItem(host.storageKey("guestbook.sessionKey")) || ""); }, []);
   useEffect(() => {
-    if (key === null || search === undefined || offset === undefined) return;
+    if (!host.requests || key === null || search === undefined || offset === undefined) return;
     const controller = new AbortController();
     setLoading(true); setError(""); setResult(null); setLinkedRequest(null);
     void (async () => {
       try {
-        const response = await fetch(`/api/campus/form-submissions?${submissionQuery(search, offset)}`, { headers: key ? { "x-guestbook-key": key } : {}, cache: "no-store", signal: controller.signal });
+        const response = await fetch(`${host.requests?.endpoint ?? "/api/requests"}?${submissionQuery(search, offset)}`, { headers: key ? { "x-guestbook-key": key } : {}, cache: "no-store", signal: controller.signal });
         if (response.status === 401 && !controller.signal.aborted) {
           setKey(null); setAuthError("Your session expired. Enter your Guestbook key.");
           return;
         }
         const body = await readRequestsResponse(response);
-        if (!Array.isArray(body.data) || !body.pagination || !(body.pagination.nextOffset === null || (Number.isInteger(body.pagination.nextOffset) && body.pagination.nextOffset > offset))) throw new Error("Campus returned an invalid response.");
+        if (!Array.isArray(body.data) || !body.pagination || !(body.pagination.nextOffset === null || (Number.isInteger(body.pagination.nextOffset) && body.pagination.nextOffset > offset))) throw new Error("The request provider returned an invalid response.");
         if (!controller.signal.aborted) setResult({ ...body, search, offset });
       } catch (cause) { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Unable to load requests."); }
       finally { if (!controller.signal.aborted) setLoading(false); }
@@ -114,7 +113,7 @@ export default function RequestsPage() {
 
   useEffect(() => {
     setDetailError(""); setLookupNextOffset(null); setDetailLoading(false);
-    if (key === null || !result || !urlState || result.search !== search || result.offset !== offset) return;
+    if (!host.requests || key === null || !result || !urlState || result.search !== search || result.offset !== offset) return;
     if (!requestId) {
       if (result.data[0]) navigate({ ...urlState, requestId: result.data[0].id }, true);
       return;
@@ -127,13 +126,13 @@ export default function RequestsPage() {
     setDetailLoading(true); setLinkedRequest(null);
     void (async () => {
       try {
-        const response = await fetch(`/api/campus/form-submissions?${submissionQuery(requestId, lookupOffset)}`, { headers: key ? { "x-guestbook-key": key } : {}, cache: "no-store", signal: controller.signal });
+        const response = await fetch(`${host.requests?.endpoint ?? "/api/requests"}?${submissionQuery(requestId, lookupOffset)}`, { headers: key ? { "x-guestbook-key": key } : {}, cache: "no-store", signal: controller.signal });
         if (response.status === 401 && !controller.signal.aborted) {
           setKey(null); setAuthError("Your session expired. Enter your Guestbook key.");
           return;
         }
         const body = await readRequestsResponse(response);
-        if (!Array.isArray(body.data) || !body.pagination || !(body.pagination.nextOffset === null || (Number.isSafeInteger(body.pagination.nextOffset) && body.pagination.nextOffset > lookupOffset))) throw new Error("Campus returned an invalid response.");
+        if (!Array.isArray(body.data) || !body.pagination || !(body.pagination.nextOffset === null || (Number.isSafeInteger(body.pagination.nextOffset) && body.pagination.nextOffset > lookupOffset))) throw new Error("The request provider returned an invalid response.");
         if (controller.signal.aborted) return;
         const found = body.data.find(request => request.id === requestId);
         setLinkedRequest(found || null);
@@ -153,6 +152,7 @@ export default function RequestsPage() {
     setKey(null); setResult(null); setLinkedRequest(null); setDraftKey("");
   }
 
+  if (!host.requests) return <main className="app-shell"><h1>Requests</h1><p>Connect a request provider through your application adapter to use this view.</p></main>;
   if (key === null && host.request) return <GuestbookAccessGate error={authError} retry={() => void unlock("")} />;
   if (key === null) return <main className="session-shell"><section className="session-panel"><div className="session-brand"><img className="brand-mark" src={host.logoUrl ?? "/guestbook-logo.png"} alt="" /><h1>Guestbook</h1></div><form className="session-form" onSubmit={event => { event.preventDefault(); void unlock(draftKey.trim()); }}><label>Guestbook key<input type="password" value={draftKey} onChange={event => setDraftKey(event.target.value)} autoComplete="current-password" required /></label>{authError && <p className="session-error" role="alert">{authError}</p>}<button className="button primary" disabled={checking}>{checking ? "Checking access…" : "Unlock Guestbook"}</button></form></section></main>;
 
@@ -170,19 +170,19 @@ export default function RequestsPage() {
           {error && <div role="alert"><p>{error}</p><button className="button" onClick={() => setRevision(value => value + 1)}>Try again</button></div>}
           {result && !result.data.length && <p role="status">{result.pagination.nextOffset !== null ? "No matches in this batch. Continue to search more requests." : "No matching requests found."}</p>}
           {!!result?.data.length && <div className="request-inbox"><div className="request-inbox-heading"><h3>Event requests</h3><span className="count-pill">{result.data.length}</span></div>{result.data.map(request => {
-            const answers = requestAnswers(request);
+            const summary = host.requests?.summary?.(request) ?? { title: request.name || "Event request", organizer: request.email, date: "", icon: null, meta: [] };
             return <button type="button" className={`request-card ${selected?.id === request.id ? "is-selected" : ""}`} key={request.id} aria-pressed={selected?.id === request.id} onClick={() => { if (request.id !== requestId) navigate({ ...urlState, requestId: request.id }); }}>
-              <span className="request-card-top"><span className="request-title-with-icon"><CompanyIcon website={answers.companyUrl} linkedin={answers.companyLinkedin} company={answerText(answers.companyName, "?")} /><strong>{requestTitle(answers)}</strong></span><span aria-hidden="true">→</span></span>
-              <span className="request-card-organizer">{answerText(answers.contactName, request.name || "Unknown organizer")}</span>
-              <span className="request-card-date">{eventDate(answers.startAt)}</span>
-              <span className="request-card-meta"><span>{answerText(answers.participantCount, "—")} attendees</span><span>{answerText(answers.budget, "Budget not provided")}</span></span>
+              <span className="request-card-top"><span className="request-title-with-icon">{summary.icon}<strong>{summary.title}</strong></span><span aria-hidden="true">→</span></span>
+              <span className="request-card-organizer">{summary.organizer}</span>
+              <span className="request-card-date">{summary.date}</span>
+              <span className="request-card-meta">{summary.meta?.map((value, index) => <span key={index}>{value}</span>)}</span>
 
             </button>;
           })}</div>}
           {result && (history.length > 0 || result.pagination.nextOffset !== null) && <div className="submissions-pagination"><span>{result.data.length ? `${result.data.length}` : "0"} requests</span><div className="flex gap-2"><button className="button" disabled={!history.length || loading} onClick={() => { navigate({ ...urlState, offset: history[history.length - 1], requestId: "" }, false, history.slice(0, -1)); }}>Previous</button><button className="button" disabled={result.pagination.nextOffset === null || loading} onClick={() => { if (result.pagination.nextOffset === null) return; navigate({ ...urlState, offset: result.pagination.nextOffset, requestId: "" }, false, [...history, offset]); }}>Next</button></div></div>}
           </div>
         </aside>
-        <section className="panel submissions-detail" aria-label="Request details" aria-live="polite" aria-busy={loading || detailLoading}>{selected ? <EventRequestDetail request={selected} /> : loading || detailLoading ? <p role="status">Loading event request…</p> : detailError ? <div role="alert"><p>{detailError}</p><button className="button" onClick={() => lookupNextOffset !== null ? setLookupOffset(lookupNextOffset) : setRevision(value => value + 1)}>{lookupNextOffset !== null ? "Continue looking" : "Try again"}</button></div> : <div className="request-empty-detail"><FileText size={32} aria-hidden="true" /><h3>Select an event request</h3><p className="text-muted">Event plans and organizer details will appear here.</p></div>}</section>
+        <section className="panel submissions-detail" aria-label="Request details" aria-live="polite" aria-busy={loading || detailLoading}>{selected ? (host.requests?.renderDetail?.(selected) ?? <AnswerValue value={selected.answers} />) : loading || detailLoading ? <p role="status">Loading event request…</p> : detailError ? <div role="alert"><p>{detailError}</p><button className="button" onClick={() => lookupNextOffset !== null ? setLookupOffset(lookupNextOffset) : setRevision(value => value + 1)}>{lookupNextOffset !== null ? "Continue looking" : "Try again"}</button></div> : <div className="request-empty-detail"><FileText size={32} aria-hidden="true" /><h3>Select an event request</h3><p className="text-muted">Event plans and organizer details will appear here.</p></div>}</section>
       </div>
     </main>
   </div>;

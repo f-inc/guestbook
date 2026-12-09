@@ -1,5 +1,5 @@
 import { guestbookDatabaseUrl } from './read-only';
-/** Guestbook configuration cannot accidentally use Campus's database or provider keys. */
+/** Guestbook configuration cannot accidentally use the host application's database or provider keys. */
 const aliases: Record<string, string> = {
   DB_URL: 'GUESTBOOK_DATABASE_URL',
   DB_RUNTIME_URL: 'GUESTBOOK_DATABASE_RUNTIME_URL',

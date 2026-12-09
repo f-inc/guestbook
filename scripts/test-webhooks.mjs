@@ -93,13 +93,13 @@ try {
     );
     process.exitCode = handoff.status ?? 1;
   }
-  if (process.exitCode === 0 && process.argv.includes("--campus-schema")) {
-    const schemaPath = process.argv[process.argv.indexOf("--campus-schema") + 1];
+  if (process.exitCode === 0 && process.argv.includes("--host-schema")) {
+    const schemaPath = process.argv[process.argv.indexOf("--host-schema") + 1];
     const roleIndex = process.argv.indexOf("--runtime-role");
     const rolePath = roleIndex < 0 ? undefined : process.argv[roleIndex + 1];
     if (!schemaPath || schemaPath.startsWith("--") || !rolePath || rolePath.startsWith("--"))
       throw new Error(
-        "Private-schema tests require explicit Campus schema and runtime-role migration files.",
+        "Private-schema tests require explicit host schema and runtime-role migration files.",
       );
     const admin = new Client({ connectionString: url });
     await admin.connect();

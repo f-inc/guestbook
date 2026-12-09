@@ -3,19 +3,19 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../api/luma/db";
 import { GUEST_ACCEPTED_STATUSES, GUEST_REGISTERED_STATUSES } from "../api/luma/guest-query";
 import {
-  evaluateOpenCampusFunnel,
+  evaluateOpenEventsFunnel,
   type FunnelQuery,
-} from "../api/v1/analytics/open-campus-funnel/cohort";
-import { loadFunnelHistory } from "../api/v1/analytics/open-campus-funnel/history";
+} from "../api/v1/analytics/open-events-funnel/cohort";
+import { loadFunnelHistory } from "../api/v1/analytics/open-events-funnel/history";
 
 export const stageLabels: Record<string, string> = {
   registrations: "Event registrations",
   accepted: "Accepted event registrations",
   checkedIn: "Recorded event check-ins",
-  firstVisit: "Non-Open Campus event visitors",
-  ocRegistered: "Open Campus registrations after event visit",
-  ocAccepted: "Open Campus acceptances after event visit",
-  ocCheckedIn: "Open Campus check-ins after event visit",
+  firstVisit: "Non-Open Events event visitors",
+  ocRegistered: "Open Events registrations after event visit",
+  ocAccepted: "Open Events acceptances after event visit",
+  ocCheckedIn: "Open Events check-ins after event visit",
 };
 export function parseDrilldown(params: URLSearchParams) {
   const allowed = [
@@ -115,7 +115,7 @@ export async function readMetricPeople(input: ReturnType<typeof parseDrilldown>,
       } else {
         const { events, guests } = await loadFunnelHistory(tx, input.historyScope);
         for (const event of events) titles.set(event.eventId, event.title);
-        const evaluation = evaluateOpenCampusFunnel(events, guests, input.query);
+        const evaluation = evaluateOpenEventsFunnel(events, guests, input.query);
         const kind = (
           {
             firstVisit: "firstVisit",

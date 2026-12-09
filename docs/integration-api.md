@@ -1,13 +1,11 @@
 # Guestbook integration API (v1)
 
-Public reference: [guestbook.f.inc/api-docs](https://guestbook.f.inc/api-docs). The public page is generated from this guide; edit this file when the API contract changes. API key management remains at `/admin`.
+The public reference is served at /api-docs on your own Guestbook installation.
+This page is generated from this guide. Configure PUBLIC_SITE_URL for public
+links; examples use the reserved events.example.test domain. API keys are managed
+at /admin using the installation's existing Guestbook login.
 
-Base URL: `https://guestbook.f.inc/api/v1`.
-
-Guestbook runs on the existing Founders, Inc. Vercel project. Use
-`https://guestbook.f.inc/admin` for API key management; the saved Guestbook login
-is reused when you open `/admin` on the same domain. Browser storage is scoped
-to the domain, so a login saved on another host is not shared automatically.
+Base URL: https://events.example.test/api/v1.
 
 If a server request receives an HTML browser challenge instead of JSON, the
 custom domain’s Cloudflare rule must allow the integration API routes through
@@ -48,17 +46,17 @@ All responses use `Cache-Control: private, no-store`. Use this API server to
 server; do not embed integration secrets in public JavaScript.
 
 ```sh
-curl 'https://guestbook.f.inc/api/v1/events?limit=100' \
+curl 'https://events.example.test/api/v1/events?limit=100' \
   -H "Authorization: Bearer $GUESTBOOK_API_KEY"
 
-curl 'https://guestbook.f.inc/api/v1/events/evt-example/guests?checked_in=true' \
+curl 'https://events.example.test/api/v1/events/evt-example/guests?checked_in=true' \
   -H "Authorization: Bearer $GUESTBOOK_API_KEY"
 ```
 
 ## GET /events
 
 ```sh
-curl 'https://guestbook.f.inc/api/v1/events?limit=100' \
+curl 'https://events.example.test/api/v1/events?limit=100' \
   -H "Authorization: Bearer $GUESTBOOK_API_KEY"
 ```
 
@@ -80,10 +78,10 @@ recorded evidence. Incomplete/truncated/unsynced indexes return attendance=null.
 Key event restrictions apply before aggregate reads; no identities, emails or raw
 data are returned. Catalog and counts share a repeatable-read snapshot. Reads never
 refresh Luma or write indexes. Shorten the range on a 503 size-limit response.
-## GET /analytics/open-campus
+## GET /analytics/open-events
 
 Requires `events:read` and `guests:read`. Returns counts only for indexed events
-whose titles contain the words “Open Campus”, within the key's event restrictions.
+whose titles contain the words “Open Events”, within the key's event restrictions.
 Optional `period=all` (default) or `period=30d`. The 30-day view includes events
 starting within the trailing 30×24 hours through now, using the event date when
 its start timestamp is absent; future events are excluded. The response is `{ data: { registrations, accepted, checkedIn,
@@ -116,7 +114,7 @@ answers, and social links are never exposed.
 ### Filter the guest list
 
 ```sh
-curl 'https://guestbook.f.inc/api/v1/events/evt-example/guests?checked_in=true' \
+curl 'https://events.example.test/api/v1/events/evt-example/guests?checked_in=true' \
   -H "Authorization: Bearer $GUESTBOOK_API_KEY"
 ```
 
@@ -183,7 +181,7 @@ permissions work without being replaced. Email addresses and names are not
 accepted as person IDs.
 
 ```sh
-curl 'https://guestbook.f.inc/api/v1/people/usr-example/events?limit=10' \
+curl 'https://events.example.test/api/v1/people/usr-example/events?limit=10' \
   -H "Authorization: Bearer $GUESTBOOK_API_KEY"
 ```
 
@@ -276,16 +274,16 @@ integration authentication cannot operate.
 Verification uses mocked database calls and never connects to the configured
 database. Run `npm test` and `npm run typecheck` locally.
 
-### Open Campus cohort funnel
+### Open Events cohort funnel
 
-`POST /api/v1/analytics/open-campus-funnel` is read-only and requires `events:read`
+`POST /api/v1/analytics/open-events-funnel` is read-only and requires `events:read`
 and `guests:read`. JSON: `{ "from": "2026-01-01", "to": "2027-01-01" }`
 with optional `category`, `status`, `location`; `to` is exclusive (1-366 days).
 It returns aggregate `firstVisit`, `registered`, `accepted`, `checkedIn`, nullable
 `guestPass` (currently unavailable), chronological exclusions, and indexed-history
 coverage. No person identities are returned or accepted. See EVENT_METRICS.md for
 cohort definitions, bounded history reads, partial coverage and date semantics.
-Open Campus aggregates additionally return nullable `newPeople` with registration,
+Open Events aggregates additionally return nullable `newPeople` with registration,
 accepted and checked-in count subsets. New means no earlier recorded event check-in
 before that event in the key's accessible indexed history; invitations are excluded
 from prior attendance. Scope applies to both selected events and prior history.

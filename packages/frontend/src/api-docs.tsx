@@ -16,7 +16,8 @@ const chapters = [
 
 export default function ApiDocs({ guide, origin, className = "", titleClassName = "", brandLabel = "API reference" }: { guide: string; origin: string; className?: string; titleClassName?: string; brandLabel?: string }) {
   const publicOrigin = new URL(origin);
-  if (publicOrigin.protocol !== "https:" || publicOrigin.username || publicOrigin.password || publicOrigin.pathname !== "/" || publicOrigin.search || publicOrigin.hash) throw Error("Configure a public Guestbook origin.");
+  const local = process.env.NODE_ENV === "development" && publicOrigin.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(publicOrigin.hostname);
+  if ((!local && publicOrigin.protocol !== "https:") || publicOrigin.username || publicOrigin.password || publicOrigin.pathname !== "/" || publicOrigin.search || publicOrigin.hash) throw Error("Configure a public Guestbook origin.");
   origin = publicOrigin.origin;
   const sections = new Map(guide.split(/^## /m).slice(1).map(section => {
     const newline = section.indexOf("\n");

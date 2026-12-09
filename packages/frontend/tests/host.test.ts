@@ -12,7 +12,7 @@ test('host paths and storage preserve standalone defaults and isolate embedded s
   assert.equal(guestbookPath('/guestbook', '/guestbook/requests'), '/guestbook/requests');
   assert.equal(guestbookPath('/guestbook', 'https://events.example.test'), 'https://events.example.test');
   assert.equal(guestbookStorageKey('guestbook', 'guestbook.merge-outbox.v1'), 'guestbook.merge-outbox.v1');
-  assert.equal(guestbookStorageKey('campus.guestbook', 'guestbook.merge-outbox.v1'), 'campus.guestbook.merge-outbox.v1');
+  assert.equal(guestbookStorageKey('example.guestbook', 'guestbook.merge-outbox.v1'), 'example.guestbook.merge-outbox.v1');
   assert.throws(() => guestbookPath('//elsewhere.example.test', '/events'));
   assert.throws(() => guestbookStorageKey('../escape', 'guestbook.key'));
 });

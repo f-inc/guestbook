@@ -4,7 +4,7 @@ import path from 'node:path';
 import { sha256 } from './provenance.mjs';
 export async function checkArtifact(directory, kind, options = {}) {
   const manifest = JSON.parse(await readFile(path.join(directory, 'guestbook-release.json'), 'utf8'));
-  if (manifest.schemaVersion !== 1 || manifest.compatibility?.protocol !== 1 || !/^guestbook-[a-f0-9]{12}$/.test(manifest.releaseId) || !/^[a-f0-9]{40}$/.test(manifest.source?.commit)) throw Error('Unsupported Guestbook release manifest.');
+  if (manifest.schemaVersion !== 1 || manifest.compatibility?.protocol !== 2 || !/^guestbook-[a-f0-9]{12}$/.test(manifest.releaseId) || !/^[a-f0-9]{40}$/.test(manifest.source?.commit)) throw Error('Unsupported Guestbook release manifest.');
   if (manifest.releaseId !== `guestbook-${manifest.source.commit.slice(0, 12)}` || !/^[a-f0-9]{64}$/.test(manifest.compatibility.schemaModelsSha256 ?? '') || !/^[a-f0-9]{64}$/.test(manifest.compatibility.databaseContractSha256 ?? '')) throw Error('Release provenance is incomplete.');
   if (manifest.source.dirty !== false && !(options.allowDirty && manifest.source.dirty === true)) throw Error('Uncommitted source artifacts cannot be propagated.');
   const pkg = manifest.packages[kind];

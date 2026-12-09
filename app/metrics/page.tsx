@@ -1,3 +1,4 @@
+import { reportingTimeZone, openEventLabel } from "../event-category";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { requireGuestbookKey } from "../api/session-auth";
@@ -49,13 +50,13 @@ export default async function MetricsPeople({
             ? "event records (repeat people can appear at different events)"
             : "unique people"}{" "}
           · {input.query.from} through{" "}
-          {new Date(Date.parse(input.query.to) - 86400000).toISOString().slice(0, 10)} · Pacific
+          {new Date(Date.parse(input.query.to) - 86400000).toISOString().slice(0, 10)} · {reportingTimeZone()}
           time
         </p>
         {!repeats && (
           <p>
-            People who checked into a non-Open Campus event in these dates, including returning visitors, followed
-            through later Open Campus outcomes. Available indexed history can be incomplete.
+            People who checked into a non-{openEventLabel()} event in these dates, including returning visitors, followed
+            through later {openEventLabel()} outcomes. Available indexed history can be incomplete.
           </p>
         )}
         {input.expected !== null && input.expected !== data.total && (

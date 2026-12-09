@@ -10,6 +10,8 @@ export type GuestbookHost = {
   storagePrefix?: string;
   logoUrl?: string;
   organizationLabel?: string;
+  requests?: { endpoint: string; summary?: (request: any) => { title: string; organizer?: string; date?: string; icon?: ReactNode; meta?: string[] }; renderDetail?: (request: any) => ReactNode };
+  statusDefaultMessage?: (status: string, events: readonly ({ title?: string | null } | null | undefined)[]) => string;
   liveUpdates?: boolean;
   notifications?: ReactNode;
   accessGate?: ReactNode;

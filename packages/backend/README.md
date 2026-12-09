@@ -8,7 +8,7 @@ The embedding application must authenticate and authorize callers before dispatc
 It must pass the existing server-only workspace key in the internal request.
 Webhook receivers and supervised workers retain their existing ownership.
 
-Existing Campus configuration remains supported: `GUESTBOOK_DATABASE_URL`,
+Host configuration remains supported: `GUESTBOOK_DATABASE_URL`,
 optional `GUESTBOOK_DATABASE_RUNTIME_URL`, `GUESTBOOK_WORKSPACE_KEY`, and
 `GUESTBOOK_NATIVE_<standalone setting>`. Ordinary application database settings
 are never used as a fallback. Schema selection, identity mode, handoff gates,

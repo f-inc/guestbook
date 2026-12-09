@@ -10,8 +10,8 @@ import * as liveChanges from '../../../app/api/luma/changes/route';
 import * as route0 from '../../../app/api/session/route';
 import { sourcePrisma, disconnectDatabaseClients } from '../../../app/api/luma/db';
 import * as metricEvents from '../../../app/api/v1/analytics/events/route';
-import * as openCampus from '../../../app/api/v1/analytics/open-campus/route';
-import * as openCampusFunnel from '../../../app/api/v1/analytics/open-campus-funnel/route';
+import * as openEvents from '../../../app/api/v1/analytics/open-events/route';
+import * as openEventsFunnel from '../../../app/api/v1/analytics/open-events-funnel/route';
 
 import * as route1 from '../../../app/api/metrics/route';
 
@@ -55,9 +55,8 @@ import * as route20 from '../../../app/api/email-verification/route';
 
 import * as route21 from '../../../app/api/email-removal/route';
 
-import * as route22 from '../../../app/api/campus/form-submissions/route';
 
-import * as route23 from '../../../app/api/campus/company-icon/route';
+import * as route23 from '../../../app/api/company-icon/route';
 
 import * as route24 from '../../../app/api/admin/api-keys/route';
 
@@ -65,6 +64,8 @@ import { guestbookEnvironment } from './runtime/environment';
 import { withBackgroundTasks } from './runtime/background';
 import { guestbookReadOnly } from './runtime/read-only';
 import { lumaApiKeys, lumaSessionTokens } from '../../../app/api/luma/api-keys';
+
+export function withGuestbookScope<T>(operation: () => Promise<T>): Promise<T> { return withDatabaseHandoff(operation); }
 
 type Handler = (request: Request) => Response | Promise<Response>;
 const routes: Record<string, Partial<Record<string, Handler>>> = {
@@ -91,8 +92,7 @@ const routes: Record<string, Partial<Record<string, Handler>>> = {
   'invitation-tracking': { GET: route19.GET, POST: route19.POST },
   'email-verification': { GET: route20.GET, POST: route20.POST },
   'email-removal': { GET: route21.GET, POST: route21.POST },
-  'campus/form-submissions': { GET: route22.GET },
-  'campus/company-icon': { GET: route23.GET },
+  'company-icon': { GET: route23.GET },
   'admin/api-keys': { GET: route24.GET, POST: route24.POST, DELETE: route24.DELETE },
 };
 
@@ -131,8 +131,8 @@ export async function closeGuestbookDatabase(): Promise<void> {
 
 const integrations: Record<string, Partial<Record<string, Handler>>> = {
   'v1/analytics/events': { GET: metricEvents.GET },
-  'v1/analytics/open-campus': { GET: openCampus.GET, POST: openCampus.POST },
-  'v1/analytics/open-campus-funnel': { POST: openCampusFunnel.POST },
+  'v1/analytics/open-events': { GET: openEvents.GET, POST: openEvents.POST },
+  'v1/analytics/open-events-funnel': { POST: openEventsFunnel.POST },
 };
 
 /** Existing integration-key scopes/event restrictions remain enforced by the source handlers. */
@@ -152,7 +152,7 @@ async function dispatchGuestbookIntegrationScoped(request: Request): Promise<Res
   return integrations[path]![request.method]!(request);
 }
 
-/** Internal request adapter only; the Campus API owns user authentication/capabilities. */
+/** Internal request adapter only; the host owns user authentication/capabilities. */
 export async function dispatchGuestbookRequest(
   request: Request,
   options: { waitUntil: (task: Promise<unknown>) => void },
@@ -192,30 +192,6 @@ async function dispatchGuestbookScoped(
     )
       return Response.json({ error: 'This Guestbook preview is read-only.' }, { status: 403 });
     await verifyReadOnlyDatabase();
-  }
-  if (path === 'campus/form-submissions') {
-    if (
-      url.searchParams.getAll('formKey').length !== 1 ||
-      url.searchParams.get('formKey') !== 'event-request'
-    )
-      return Response.json(
-        { error: 'Only event requests are available in Guestbook.' },
-        { status: 400 },
-      );
-    const origin = new URL(guestbookEnvironment.CAMPUS_API_URL ?? '');
-    const local =
-      process.env.NODE_ENV === 'development' &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname) &&
-      origin.protocol === 'http:';
-    if (
-      (!local && origin.protocol !== 'https:') ||
-      origin.username ||
-      origin.password ||
-      origin.pathname !== '/' ||
-      origin.search ||
-      origin.hash
-    )
-      throw Error('Configure the trusted Campus integration origin.');
   }
   return withBackgroundTasks(async () => handler(request), options.waitUntil);
 }

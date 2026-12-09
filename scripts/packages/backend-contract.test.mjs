@@ -9,7 +9,7 @@ process.env.GUESTBOOK_NATIVE_LUMA_API_KEY = 'synthetic-provider-key';
 process.env.GUESTBOOK_NATIVE_DB_HANDOFF_ENABLED = 'false';
 const api = await import('../../packages/backend/dist/index.js');
 test('shared backend retains legacy exports and explicitly exposes only the authenticated change stream', () => {
-  for (const name of ['dispatchGuestbookRequest', 'dispatchGuestbookIntegrationRequest', 'closeGuestbookDatabase']) assert.equal(typeof api[name], 'function');
+  for (const name of ['dispatchGuestbookRequest', 'dispatchGuestbookIntegrationRequest', 'closeGuestbookDatabase', 'withGuestbookScope']) assert.equal(typeof api[name], 'function');
   assert.deepEqual(api.guestbookNativeMethods['luma/changes'], ['GET']);
   assert.equal(api.guestbookNativeMethods['luma/webhooks'], undefined);
 });
@@ -41,7 +41,7 @@ test('session keeps its legacy payload and advertises safe indexed fallback when
     const response = await api.dispatchGuestbookRequest(new Request('https://guestbook.example.test/api/session', { headers: { 'x-guestbook-key': 'synthetic-workspace-key' } }), { waitUntil() {} });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true, identityMode: 'legacy', databaseSchema: 'guestbook', capabilities: { liveUpdates: false } });
-    assert.equal(response.headers.get('x-guestbook-version'), '0.2.0');
+    assert.equal(response.headers.get('x-guestbook-version'), '0.3.0');
     assert.match(response.headers.get('x-guestbook-source'), /^[a-f0-9]{40}$/);
   } finally {
     if (old === undefined) delete globalThis[clientKey]; else globalThis[clientKey] = old;

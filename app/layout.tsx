@@ -1,9 +1,10 @@
+import { publicSiteOrigin } from "./site-settings";
 import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://guestbook.f.inc"),
+  metadataBase: new URL(publicSiteOrigin()),
   title: "Guestbook",
   description: "Event operations and attendee CRM.",
   applicationName: "Guestbook",
